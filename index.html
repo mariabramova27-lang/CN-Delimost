@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🧮 Магия делимости · Мягкая математика</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700;900&family=Nunito:wght@400;700;900&family=JetBrains+Mono:wght@600;900&display=swap');
+
+  :root {
+    --bg: #0a0518;
+    --bg2: #1a0f2e;
+    --p1: #8b5cf6;
+    --p2: #ff8fb1;
+    --cyan: #22d3ee;
+    --gold: #ffce54;
+    --green: #4ade80;
+    --orange: #f97316;
+    --red: #ff6b6b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: radial-gradient(ellipse at top left, #2a1a4a 0%, transparent 60%),
+                radial-gradient(ellipse at bottom right, #0a0518 0%, transparent 60%),
+                linear-gradient(180deg, var(--bg2), var(--bg));
+    background-attachment: fixed;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px 16px 100px;
+    overflow-x: hidden;
+  }
+
+  .container { max-width: 800px; margin: 0 auto; }
+
+  /* ====== ХЕДЕР ====== */
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px dashed rgba(139,92,246,.3);
+  }
+  .logo {
+    font-size: 44px;
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 10px 24px rgba(255,206,84,.4));
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  h1 {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: clamp(22px, 5vw, 28px);
+    background: linear-gradient(135deg, var(--gold), var(--p2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+  }
+  header p {
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+
+  /* ====== HUD ====== */
+  .hud {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .hud-chip {
+    background: rgba(30,41,59,.9);
+    border: 1.5px solid rgba(139,92,246,.35);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(10px);
+  }
+  .hud-chip b { color: var(--gold); font-size: 15px; }
+  .hud-chip.stars b { color: var(--p2); }
+  .hud-chip.progress b { color: var(--cyan); }
+
+  /* ====== ЭКРАНЫ ====== */
+  .screen { display: none; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ====== WELCOME ====== */
+  .welcome-card {
+    background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.95));
+    border: 2px solid rgba(139,92,246,.35);
+    border-radius: 24px;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--p1), var(--p2), var(--gold));
+  }
+  .welcome-card h2 {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 26px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .welcome-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+  }
+  .hero-quote {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: rgba(139,92,246,.1);
+    border: 1px solid rgba(139,92,246,.3);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 20px 0;
+    text-align: left;
+  }
+  .hero-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--p1), var(--p2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .hero-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+  .hero-text b { color: var(--p1); }
+
+  .btn-main {
+    background: linear-gradient(135deg, var(--green), #22c55e);
+    color: #1e293b;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 16px;
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #166534;
+    transition: 0.1s;
+    margin-top: 8px;
+  }
+  .btn-main:active { transform: translateY(6px); box-shadow: none; }
+  .btn-main:hover { filter: brightness(1.05); }
+
+  /* ====== КАРТА ====== */
+  .map-title {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .map-title h2 {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 22px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .map-title p {
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .map-grid { grid-template-columns: 1fr; } }
+
+  .map-card {
+    background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.95));
+    border: 2px solid rgba(139,92,246,.25);
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    transition: 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-card:hover:not(.locked) {
+    transform: translateY(-4px);
+    border-color: var(--p1);
+    box-shadow: 0 12px 30px rgba(139,92,246,.3);
+  }
+  .map-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .map-card.done {
+    border-color: var(--green);
+    background: linear-gradient(180deg, rgba(20,50,35,.8), rgba(15,23,42,.95));
+  }
+  .map-card.done::after {
+    content: '✓';
+    position: absolute;
+    top: 14px; right: 16px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px;
+  }
+  .map-card .mc-num {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--p1);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .map-card .mc-emoji {
+    font-size: 38px;
+    margin-bottom: 8px;
+  }
+  .map-card .mc-title {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .map-card .mc-desc {
+    font-size: 12.5px;
+    color: #94a3b8;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .map-card .mc-status {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: rgba(139,92,246,.15);
+    border: 1px solid rgba(139,92,246,.35);
+    color: var(--p1);
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .map-card.done .mc-status {
+    background: rgba(74,222,128,.15);
+    border-color: rgba(74,222,128,.4);
+    color: var(--green);
+  }
+  .map-card.locked .mc-status {
+    background: rgba(100,116,139,.15);
+    border-color: rgba(100,116,139,.35);
+    color: #64748b;
+  }
+
+  /* ====== ЭКРАН УРОКА ====== */
+  .lesson-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px dashed rgba(139,92,246,.3);
+  }
+  .back-btn {
+    background: rgba(30,41,59,.9);
+    border: 1.5px solid rgba(139,92,246,.3);
+    color: var(--p1);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover { background: rgba(139,92,246,.2); }
+  .lesson-header .lh-info { flex: 1; min-width: 0; }
+  .lesson-header .lh-num {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--p1);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .lesson-header .lh-title {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  /* ====== ТЕОРИЯ ====== */
+  .theory-card {
+    background: linear-gradient(135deg, rgba(34,211,238,.12), rgba(139,92,246,.1));
+    border: 2px solid rgba(34,211,238,.4);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .theory-card .tc-title {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .theory-card p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+  .theory-card p b { color: var(--gold); }
+  .formula-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+    background: rgba(0,0,0,.3);
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-align: center;
+    margin: 12px 0;
+    letter-spacing: 1px;
+    border: 1.5px dashed rgba(255,206,84,.5);
+  }
+
+  /* ====== ЗАДАНИЕ ====== */
+  .task-card {
+    background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.95));
+    border: 2px solid rgba(255,206,84,.35);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .task-label {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .task-question {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+
+  /* Числовая сетка */
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .num-btn {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,.05);
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 900;
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .num-btn:hover:not(:disabled) {
+    background: rgba(139,92,246,.15);
+    border-color: var(--p1);
+    transform: scale(1.05);
+  }
+  .num-btn.selected {
+    background: rgba(139,92,246,.3);
+    border-color: var(--p1);
+    color: #fff;
+  }
+  .num-btn.correct {
+    background: rgba(74,222,128,.2);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .num-btn.wrong {
+    background: rgba(255,107,107,.2);
+    border-color: var(--red);
+    color: var(--red);
+    animation: shake 0.3s;
+  }
+  .num-btn:disabled { cursor: default; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* Поля ввода */
+  .answer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+  .answer-input {
+    width: 90px;
+    padding: 10px 8px;
+    border: 2px solid rgba(255,255,255,.2);
+    border-radius: 10px;
+    background: rgba(0,0,0,.3);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+    transition: 0.2s;
+  }
+  .answer-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(34,211,238,.2);
+  }
+  .answer-input.correct {
+    border-color: var(--green);
+    background: rgba(74,222,128,.15);
+    color: var(--green);
+  }
+  .answer-input.wrong {
+    border-color: var(--red);
+    background: rgba(255,107,107,.15);
+    color: var(--red);
+  }
+
+  /* Варианты ответа */
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .choice-btn {
+    padding: 14px 18px;
+    background: rgba(255,255,255,.04);
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 14px;
+    color: #e2e8f0;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: rgba(139,92,246,.15);
+    border-color: var(--p1);
+    transform: translateX(3px);
+  }
+  .choice-btn.correct {
+    background: rgba(74,222,128,.15);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .choice-btn.wrong {
+    background: rgba(255,107,107,.15);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .choice-btn:disabled { cursor: default; }
+
+  /* Кнопка проверки */
+  .check-btn {
+    background: linear-gradient(135deg, var(--cyan), #0891b2);
+    color: #0a0518;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 14px;
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0e7490;
+    transition: 0.1s;
+  }
+  .check-btn:active { transform: translateY(4px); box-shadow: none; }
+  .check-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+  .next-btn {
+    background: linear-gradient(135deg, var(--p1), #7c3aed);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 14px;
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #5b21b6;
+    transition: 0.1s;
+    margin-left: 10px;
+  }
+  .next-btn:active { transform: translateY(4px); box-shadow: none; }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  /* Фидбек */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: rgba(74,222,128,.12);
+    border: 1.5px solid var(--green);
+    color: var(--green);
+  }
+  .feedback.err {
+    background: rgba(255,107,107,.12);
+    border: 1.5px solid var(--red);
+    color: var(--red);
+  }
+  .feedback b { color: #fff; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Прогресс внутри урока */
+  .lesson-progress {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .lp-dot {
+    width: 32px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.1);
+    transition: 0.3s;
+  }
+  .lp-dot.current { background: var(--cyan); }
+  .lp-dot.done { background: var(--green); }
+
+  /* Финал */
+  .final-card {
+    background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.95));
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: 40px 28px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  }
+  .final-emoji {
+    font-size: 80px;
+    display: inline-block;
+    animation: float 2.5s ease-in-out infinite;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 10px 25px rgba(255,206,84,.5));
+  }
+  .final-card h2 {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .final-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin-bottom: 20px;
+  }
+  .final-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 400px;
+    margin: 0 auto 24px;
+  }
+  .final-stat {
+    background: rgba(255,255,255,.05);
+    border: 1.5px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .final-stat .fs-label {
+    font-size: 10px;
+    font-weight: 900;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .final-stat .fs-value {
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+
+  /* Конфетти */
+  .confetti {
+    position: fixed;
+    z-index: 999;
+    pointer-events: none;
+    font-size: 22px;
+    animation: fly 1.5s ease-out forwards;
+  }
+  @keyframes fly {
+    to { transform: translate(var(--tx), var(--ty)) rotate(720deg); opacity: 0; }
+  }
+
+  /* ====== РЕКЛАМА ====== */
+  .corner-ad {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 10;
+    max-width: 240px;
+    background: linear-gradient(135deg, rgba(30,41,59,.95), rgba(15,23,42,.95));
+    border: 1px solid rgba(139,92,246,.35);
+    border-radius: 16px;
+    padding: 12px 14px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    opacity: 0.7;
+    transition: opacity 0.3s, transform 0.3s, max-width 0.35s, padding 0.35s, border-radius 0.35s, width 0.35s, height 0.35s;
+    font-family: 'Comfortaa', sans-serif;
+    font-size: 12px;
+  }
+  .corner-ad:hover { opacity: 1; transform: translateY(-2px); }
+  .corner-ad.collapsed {
+    max-width: 46px; width: 46px; height: 46px; padding: 0;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer;
+  }
+  .corner-ad.collapsed > *:not(.ad-toggle) { display: none; }
+  .corner-ad.collapsed .ad-toggle { position: static; font-size: 20px; width: auto; height: auto; background: transparent; }
+  .corner-ad.collapsed .ad-toggle::before { content: '📢'; }
+  .ad-toggle {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    border: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+    z-index: 2;
+  }
+  .ad-toggle:hover { background: rgba(255,107,107,.7); }
+  .corner-ad-tag {
+    font-size: 9px; font-weight: 900; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 5px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .corner-ad-tag::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+  .corner-ad-title { color: #fff; font-weight: 900; font-size: 12px; line-height: 1.3; margin-bottom: 4px; }
+  .corner-ad-text { color: rgba(148,163,184,.8); font-size: 10.5px; margin-bottom: 8px; }
+  .corner-ad-links { display: flex; flex-direction: column; gap: 6px; }
+  .corner-ad-links a {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 10px; background: rgba(139,92,246,.2);
+    border: 1px solid rgba(139,92,246,.4); border-radius: 10px;
+    color: #fff; font-size: 10.5px; font-weight: 900;
+    text-decoration: none; transition: all .2s; line-height: 1.3;
+  }
+  .corner-ad-links a:hover { background: rgba(139,92,246,.4); transform: translateX(2px); }
+  .corner-ad-links a.primary {
+    background: linear-gradient(135deg, var(--gold), #f59e0b);
+    border-color: var(--gold); color: #1e293b;
+  }
+
+  /* ====== ПЕЧАТЬ ====== */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .corner-ad { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- РЕКЛАМА -->
+<aside class="corner-ad" id="cornerAd">
+  <button class="ad-toggle" onclick="toggleAd(event)" aria-label="Свернуть">×</button>
+  <div class="corner-ad-tag">Мягкая математика</div>
+  <div class="corner-ad-title">Математика без стресса</div>
+  <div class="corner-ad-text">Курс для 3–6 классов · онлайн</div>
+  <div class="corner-ad-links">
+    <a class="primary" href="https://vk.com/smartskillsmaria" target="_blank" rel="noopener">📢 Подписаться на группу</a>
+    <a href="https://vk.com/im/convo/-229273902?entrypoint=community_page&tab=all" target="_blank" rel="noopener">✉️ Марии Абрамовой</a>
+  </div>
+</aside>
+
+<div class="container">
+  <header>
+    <div class="logo">🧮</div>
+    <h1>Магия делимости</h1>
+    <p>Супер-квест · 4 раздела · 12 испытаний</p>
+  </header>
+
+  <div class="hud">
+    <div class="hud-chip">🪙 <b id="hudCoins">0</b></div>
+    <div class="hud-chip stars">⭐ <b id="hudStars">0</b></div>
+    <div class="hud-chip progress">📚 <b id="hudProgress">0/4</b></div>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screenWelcome">
+    <div class="welcome-card">
+      <h2>Добро пожаловать, исследователь!</h2>
+      <p>В стране Чисел случилась беда: <b>Великий Делитель</b> потерял свою силу. Числа перестали делиться, остатки разбежались, а признаки делимости исчезли. 🌀</p>
+      <p>Тебе предстоит пройти <b>4 раздела</b> и <b>12 испытаний</b>, чтобы вернуть магию делимости.</p>
+      <div class="hero-quote">
+        <div class="hero-avatar">🧙‍♂️</div>
+        <div class="hero-text"><b>Профессор Мягкий:</b> «Делимость — это ключ к числам. Тот, кто понимает её, видит скрытые связи во всём. Начнём!»</div>
+      </div>
+      <button class="btn-main" onclick="goToMap()">🚀 Начать квест</button>
+    </div>
+  </div>
+
+  <!-- КАРТА -->
+  <div class="screen" id="screenMap">
+    <div class="map-title">
+      <h2>Карта приключений</h2>
+      <p>Проходи разделы по порядку — каждый открывает следующий</p>
+    </div>
+    <div class="map-grid" id="mapGrid"></div>
+  </div>
+
+  <!-- УРОК -->
+  <div class="screen" id="screenLesson">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="backToMap()">← Карта</button>
+      <div class="lh-info">
+        <div class="lh-num" id="lessonNum">Раздел 1</div>
+        <div class="lh-title" id="lessonTitle">Делители и кратные</div>
+      </div>
+    </div>
+
+    <div class="lesson-progress" id="lessonProgress"></div>
+
+    <div class="theory-card" id="theoryCard"></div>
+
+    <div id="taskContainer"></div>
+  </div>
+
+  <!-- ФИНАЛ -->
+  <div class="screen" id="screenFinal">
+    <div class="final-card">
+      <div class="final-emoji">🏆</div>
+      <h2>Магия делимости восстановлена!</h2>
+      <p>Ты прошёл все 4 раздела и 12 испытаний. Великий Делитель снова в силе, а числа снова делятся!</p>
+      <div class="final-stats">
+        <div class="final-stat">
+          <div class="fs-label">Монеты</div>
+          <div class="fs-value" id="finalCoins">0</div>
+        </div>
+        <div class="final-stat">
+          <div class="fs-label">Звёзды</div>
+          <div class="fs-value" id="finalStars">0</div>
+        </div>
+        <div class="final-stat">
+          <div class="fs-label">Разделы</div>
+          <div class="fs-value">4/4</div>
+        </div>
+      </div>
+      <div class="hero-quote" style="justify-content:center;">
+        <div class="hero-avatar">🦉</div>
+        <div class="hero-text"><b>Логик:</b> «Ты научился видеть невидимое — делимость, остатки, признаки. Это и есть математическое зрение.»</div>
+      </div>
+      <button class="btn-main" onclick="resetQuest()">🔄 Пройти заново</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// РЕКЛАМА
+// ================================================================
+function toggleAd(e) {
+  if (e) e.stopPropagation();
+  const ad = document.getElementById('cornerAd');
+  ad.classList.toggle('collapsed');
+  try { localStorage.setItem('adCollapsedDiv', ad.classList.contains('collapsed') ? '1' : '0'); } catch(err) {}
+}
+(function initAd() {
+  try {
+    if (localStorage.getItem('adCollapsedDiv') === '1') {
+      document.getElementById('cornerAd').classList.add('collapsed');
+    }
+  } catch(err) {}
+  document.getElementById('cornerAd').addEventListener('click', (e) => {
+    const ad = document.getElementById('cornerAd');
+    if (ad.classList.contains('collapsed')) {
+      ad.classList.remove('collapsed');
+      try { localStorage.setItem('adCollapsedDiv', '0'); } catch(err) {}
+    }
+  });
+})();
+
+// ================================================================
+// ДАННЫЕ КВЕСТА
+// ================================================================
+const SECTIONS = [
+  {
+    id: 's1',
+    num: 1,
+    emoji: '🔢',
+    title: 'Делители и кратные',
+    desc: 'Что такое делитель, кратное и запись «делится нацело»',
+    theory: `
+      <div class="tc-title">📚 Теория</div>
+      <p><b>Делитель</b> — это число, на которое делят. Например, в записи <b>12 : 3 = 4</b> число 3 — делитель.</p>
+      <p><b>Кратное</b> — это число, которое делится на данное без остатка. Например, 12 — кратное 3 (и 4, и 6).</p>
+      <p>Запись <b>a ⋮ b</b> читается: «<b>a</b> делится на <b>b</b> нацело». Это значит, что при делении a на b остаток равен нулю.</p>
+      <div class="formula-display">a ⋮ b  ⟺  a : b = целое число</div>
+      <p>💡 <b>Запомни:</b> число всегда делится на 1 и на само себя. А его делителей можно найти парами.</p>
+    `,
+    tasks: [
+      {
+        type: 'multi-select',
+        question: 'Найди все делители числа 12. Нажимай на подходящие числа:',
+        numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        correct: [1, 2, 3, 4, 6, 12],
+        explanation: 'Делители 12: 1, 2, 3, 4, 6, 12. Это все числа, на которые 12 делится без остатка.'
+      },
+      {
+        type: 'multi-select',
+        question: 'Найди все кратные числа 5 до 30. Нажимай на подходящие:',
+        numbers: [3, 5, 10, 12, 15, 18, 20, 22, 25, 27, 30],
+        correct: [5, 10, 15, 20, 25, 30],
+        explanation: 'Кратные 5: 5, 10, 15, 20, 25, 30. Это числа, которые делятся на 5 без остатка.'
+      },
+      {
+        type: 'choice',
+        question: 'Верно ли утверждение: «36 делится на 9 нацело»?',
+        options: [
+          { text: 'Да, 36 ⋮ 9 (36 : 9 = 4)', correct: true },
+          { text: 'Нет, 36 не делится на 9', correct: false },
+          { text: 'Нельзя определить', correct: false }
+        ],
+        explanation: '36 : 9 = 4 без остатка. Значит, 36 ⋮ 9 — верно.'
+      }
+    ]
+  },
+  {
+    id: 's2',
+    num: 2,
+    emoji: '➗',
+    title: 'Деление с остатком',
+    desc: 'Как делить числа, которые не делятся нацело',
+    theory: `
+      <div class="tc-title">📚 Теория</div>
+      <p>Когда число не делится нацело, у нас остаётся <b>остаток</b>. Он всегда меньше делителя!</p>
+      <div class="formula-display">a = b · q + r,  0 ≤ r &lt; b</div>
+      <p>Где: <b>a</b> — делимое, <b>b</b> — делитель, <b>q</b> — неполное частное, <b>r</b> — остаток.</p>
+      <p><b>Пример:</b> 27 : 4 = 6 (ост. 3), потому что 4 · 6 = 24, а 27 − 24 = 3.</p>
+      <p>💡 <b>Запомни:</b> остаток всегда меньше делителя! Если остаток больше — ты ошибся в расчётах.</p>
+    `,
+    tasks: [
+      {
+        type: 'input-pair',
+        question: 'Выполни деление с остатком: 27 : 4 = ?',
+        labels: ['Частное:', 'Остаток:'],
+        answers: ['6', '3'],
+        explanation: '4 · 6 = 24, 27 − 24 = 3. Значит, 27 : 4 = 6 (ост. 3).'
+      },
+      {
+        type: 'input-pair',
+        question: 'Выполни деление с остатком: 43 : 7 = ?',
+        labels: ['Частное:', 'Остаток:'],
+        answers: ['6', '1'],
+        explanation: '7 · 6 = 42, 43 − 42 = 1. Значит, 43 : 7 = 6 (ост. 1).'
+      },
+      {
+        type: 'input-pair',
+        question: 'Проверь равенство: 50 = 8 · ? + ?',
+        labels: ['Частное:', 'Остаток:'],
+        answers: ['6', '2'],
+        explanation: '8 · 6 = 48, 50 − 48 = 2. Значит, 50 = 8 · 6 + 2.'
+      }
+    ]
+  },
+  {
+    id: 's3',
+    num: 3,
+    emoji: '🔍',
+    title: 'Признаки делимости',
+    desc: 'Как быстро узнать, делится ли число, не выполняя деление',
+    theory: `
+      <div class="tc-title">📚 Теория</div>
+      <p><b>Признак делимости</b> — это правило, которое помогает быстро узнать, делится ли число на другое.</p>
+      <p>🔹 <b>На 2:</b> число оканчивается на 0, 2, 4, 6 или 8.</p>
+      <p>🔹 <b>На 5:</b> число оканчивается на 0 или 5.</p>
+      <p>🔹 <b>На 10:</b> число оканчивается на 0.</p>
+      <p>🔹 <b>На 3:</b> сумма цифр числа делится на 3.</p>
+      <p>🔹 <b>На 9:</b> сумма цифр числа делится на 9.</p>
+      <p>💡 <b>Лайфхак:</b> складывай цифры числа — это быстрее, чем делить столбиком!</p>
+    `,
+    tasks: [
+      {
+        type: 'multi-select',
+        question: 'Какие числа делятся на 3? Нажимай на подходящие:',
+        numbers: [123, 456, 789, 100, 234, 500, 111, 222],
+        correct: [123, 456, 789, 234, 111, 222],
+        explanation: 'Сумма цифр: 123 (1+2+3=6) ⋮ 3, 456 (4+5+6=15) ⋮ 3, 789 (7+8+9=24) ⋮ 3, 234 (2+3+4=9) ⋮ 3, 111 (1+1+1=3) ⋮ 3, 222 (2+2+2=6) ⋮ 3. 100 и 500 — нет.'
+      },
+      {
+        type: 'multi-select',
+        question: 'Какие числа делятся на 9? Нажимай на подходящие:',
+        numbers: [18, 27, 36, 45, 50, 63, 72, 80],
+        correct: [18, 27, 36, 45, 63, 72],
+        explanation: 'Сумма цифр: 18 (9) ⋮ 9, 27 (9) ⋮ 9, 36 (9) ⋮ 9, 45 (9) ⋮ 9, 63 (9) ⋮ 9, 72 (9) ⋮ 9. 50 и 80 — нет.'
+      },
+      {
+        type: 'multi-select',
+        question: 'Какие числа делятся на 2? Нажимай на подходящие:',
+        numbers: [34, 57, 90, 111, 22, 45, 68, 77],
+        correct: [34, 90, 22, 68],
+        explanation: 'Оканчиваются на 0, 2, 4, 6, 8: 34, 90, 22, 68. Остальные оканчиваются на нечётные цифры.'
+      }
+    ]
+  },
+  {
+    id: 's4',
+    num: 4,
+    emoji: '🧩',
+    title: 'Формула деления с остатком',
+    desc: 'Применяем формулу a = b·q + r в задачах',
+    theory: `
+      <div class="tc-title">📚 Теория</div>
+      <p>Формула деления с остатком — это универсальный инструмент для проверки и решения задач:</p>
+      <div class="formula-display">a = b · q + r</div>
+      <p>Где <b>0 ≤ r &lt; b</b>. Если знать любые три величины — можно найти четвёртую.</p>
+      <p><b>Задача 1:</b> b=7, q=5, r=3 → a = 7·5 + 3 = 38.</p>
+      <p><b>Задача 2:</b> a=50, b=8, q=6 → r = 50 − 8·6 = 2.</p>
+      <p>💡 <b>Совет:</b> подставляй числа в формулу — и задача решается сама!</p>
+    `,
+    tasks: [
+      {
+        type: 'input-one',
+        question: 'Найди делимое a, если b = 7, q = 5, r = 3.',
+        prefix: 'a =',
+        answer: '38',
+        explanation: 'a = b·q + r = 7·5 + 3 = 35 + 3 = 38.'
+      },
+      {
+        type: 'input-one',
+        question: 'Найди остаток r, если a = 50, b = 8, q = 6.',
+        prefix: 'r =',
+        answer: '2',
+        explanation: 'r = a − b·q = 50 − 8·6 = 50 − 48 = 2.'
+      },
+      {
+        type: 'input-one',
+        question: 'Найди неполное частное q, если a = 45, b = 7, r = 3.',
+        prefix: 'q =',
+        answer: '6',
+        explanation: 'q = (a − r) : b = (45 − 3) : 7 = 42 : 7 = 6.'
+      }
+    ]
+  }
+];
+
+// ================================================================
+// СОСТОЯНИЕ
+// ================================================================
+const LS_KEY = 'divisibility_quest_v1';
+let state = load() || {
+  coins: 0,
+  stars: 0,
+  completedSections: [],
+  currentSection: null,
+  currentTask: 0
+};
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function load() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch(e) { return null; }
+}
+
+// ================================================================
+// ЗВУКИ
+// ================================================================
+let audioCtx;
+function playSound(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+
+    if (type === 'ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    } else if (type === 'err') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+    } else if (type === 'click') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+    } else if (type === 'victory') {
+      [523, 659, 784, 1046].forEach((freq, i) => {
+        setTimeout(() => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
+          o.type = 'sine';
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+          o.start(); o.stop(audioCtx.currentTime + 0.4);
+        }, i * 150);
+      });
+      return;
+    }
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } catch(e) {}
+}
+
+function spawnConfetti(count = 20) {
+  const emojis = ['⭐','✨','🌟','💫','🎉','🏆','🪙'];
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'confetti';
+    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    s.style.left = (window.innerWidth / 2) + 'px';
+    s.style.top = (window.innerHeight / 2) + 'px';
+    s.style.fontSize = (16 + Math.random() * 16) + 'px';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 100 + Math.random() * 300;
+    s.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+    s.style.setProperty('--ty', (Math.sin(angle) * dist) + 'px');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1500);
+  }
+}
+
+// ================================================================
+// HUD
+// ================================================================
+function updateHUD() {
+  document.getElementById('hudCoins').textContent = state.coins;
+  document.getElementById('hudStars').textContent = state.stars;
+  document.getElementById('hudProgress').textContent = state.completedSections.length + '/4';
+}
+
+// ================================================================
+// НАВИГАЦИЯ
+// ================================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToMap() {
+  playSound('click');
+  renderMap();
+  showScreen('screenMap');
+}
+
+function backToMap() {
+  playSound('click');
+  state.currentSection = null;
+  state.currentTask = 0;
+  save();
+  goToMap();
+}
+
+// ================================================================
+// КАРТА
+// ================================================================
+function renderMap() {
+  const grid = document.getElementById('mapGrid');
+  grid.innerHTML = '';
+
+  SECTIONS.forEach((s, i) => {
+    const isDone = state.completedSections.includes(s.id);
+    const prevDone = i === 0 || state.completedSections.includes(SECTIONS[i-1].id);
+    const locked = !isDone && !prevDone;
+    const cls = isDone ? 'done' : locked ? 'locked' : '';
+
+    const card = document.createElement('div');
+    card.className = 'map-card ' + cls;
+    card.innerHTML = `
+      <div class="mc-num">Раздел ${s.num}</div>
+      <div class="mc-emoji">${s.emoji}</div>
+      <div class="mc-title">${s.title}</div>
+      <div class="mc-desc">${s.desc}</div>
+      <span class="mc-status">${isDone ? '✓ Пройдено' : locked ? '🔒 Закрыто' : '▶ Начать'}</span>
+    `;
+    card.onclick = () => {
+      if (locked) {
+        playSound('err');
+        return;
+      }
+      playSound('click');
+      startSection(s.id);
+    };
+    grid.appendChild(card);
+  });
+}
+
+// ================================================================
+// ЗАПУСК РАЗДЕЛА
+// ================================================================
+function startSection(id) {
+  state.currentSection = id;
+  state.currentTask = 0;
+  save();
+
+  const s = SECTIONS.find(x => x.id === id);
+  document.getElementById('lessonNum').textContent = 'Раздел ' + s.num;
+  document.getElementById('lessonTitle').textContent = s.title;
+  document.getElementById('theoryCard').innerHTML = s.theory;
+
+  renderTaskProgress();
+  renderTask();
+  showScreen('screenLesson');
+}
+
+function renderTaskProgress() {
+  const s = SECTIONS.find(x => x.id === state.currentSection);
+  const container = document.getElementById('lessonProgress');
+  container.innerHTML = '';
+  s.tasks.forEach((t, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'lp-dot';
+    if (i < state.currentTask) dot.classList.add('done');
+    if (i === state.currentTask) dot.classList.add('current');
+    container.appendChild(dot);
+  });
+}
+
+// ================================================================
+// РЕНДЕР ЗАДАНИЯ
+// ================================================================
+function renderTask() {
+  const s = SECTIONS.find(x => x.id === state.currentSection);
+  const taskIdx = state.currentTask;
+
+  if (taskIdx >= s.tasks.length) {
+    completeSection();
+    return;
+  }
+
+  const task = s.tasks[taskIdx];
+  renderTaskProgress();
+
+  const container = document.getElementById('taskContainer');
+
+  let taskHtml = `
+    <div class="task-card">
+      <div class="task-label">🎯 Испытание ${taskIdx + 1} из ${s.tasks.length}</div>
+      <div class="task-question">${task.question}</div>
+  `;
+
+  if (task.type === 'multi-select') {
+    taskHtml += `<div class="num-grid" id="numGrid">`;
+    task.numbers.forEach(n => {
+      taskHtml += `<button class="num-btn" data-n="${n}" onclick="toggleNum(this)">${n}</button>`;
+    });
+    taskHtml += `</div>`;
+    taskHtml += `<button class="check-btn" id="checkBtn" onclick="checkMultiSelect()">✓ Проверить</button>`;
+  }
+
+  else if (task.type === 'input-pair') {
+    taskHtml += `<div class="answer-row">`;
+    task.labels.forEach((lbl, i) => {
+      taskHtml += `<span>${lbl}</span><input type="number" class="answer-input" data-i="${i}" id="inp_${i}">`;
+      if (i === 0) taskHtml += `<span>·</span>`;
+    });
+    taskHtml += `</div>`;
+    taskHtml += `<button class="check-btn" id="checkBtn" onclick="checkInputs()">✓ Проверить</button>`;
+  }
+
+  else if (task.type === 'input-one') {
+    taskHtml += `<div class="answer-row">`;
+    taskHtml += `<span>${task.prefix}</span>`;
+    taskHtml += `<input type="number" class="answer-input" id="inp_0">`;
+    taskHtml += `</div>`;
+    taskHtml += `<button class="check-btn" id="checkBtn" onclick="checkInputs()">✓ Проверить</button>`;
+  }
+
+  else if (task.type === 'choice') {
+    taskHtml += `<div class="choice-list">`;
+    task.options.forEach((opt, i) => {
+      taskHtml += `<button class="choice-btn" data-i="${i}" onclick="checkChoice(this, ${opt.correct})">${opt.text}</button>`;
+    });
+    taskHtml += `</div>`;
+  }
+
+  taskHtml += `<div class="feedback" id="feedback"></div>`;
+  taskHtml += `</div>`;
+
+  container.innerHTML = taskHtml;
+
+  // Enter запускает проверку для полей ввода
+  container.querySelectorAll('.answer-input').forEach(inp => {
+    inp.addEventListener('keypress', e => {
+      if (e.key === 'Enter') {
+        const btn = document.getElementById('checkBtn');
+        if (btn) btn.click();
+      }
+    });
+  });
+}
+
+// ================================================================
+// ПРОВЕРКА ОТВЕТОВ
+// ================================================================
+function toggleNum(btn) {
+  if (btn.disabled) return;
+  playSound('click');
+  btn.classList.toggle('selected');
+}
+
+function checkMultiSelect() {
+  const s = SECTIONS.find(x => x.id === state.currentSection);
+  const task = s.tasks[state.currentTask];
+
+  const btns = document.querySelectorAll('.num-btn');
+  let allCorrect = true;
+
+  btns.forEach(b => {
+    const n = parseInt(b.dataset.n);
+    const isSel = b.classList.contains('selected');
+    const isCorr = task.correct.includes(n);
+
+    b.disabled = true;
+
+    if (isSel && isCorr) {
+      b.classList.remove('selected');
+      b.classList.add('correct');
+    } else if (isSel && !isCorr) {
+      b.classList.remove('selected');
+      b.classList.add('wrong');
+      allCorrect = false;
+    } else if (!isSel && isCorr) {
+      b.classList.add('correct');
+      allCorrect = false;
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  const checkBtn = document.getElementById('checkBtn');
+  if (checkBtn) checkBtn.style.display = 'none';
+
+  if (allCorrect) {
+    state.coins += 15;
+    state.stars += 1;
+    playSound('ok');
+    spawnConfetti(12);
+    fb.className = 'feedback ok show';
+    fb.innerHTML = `✅ <b>Верно!</b> ${task.explanation}`;
+  } else {
+    playSound('err');
+    fb.className = 'feedback err show';
+    fb.innerHTML = `❌ <b>Не совсем.</b> ${task.explanation}`;
+  }
+
+  updateHUD();
+  save();
+  addNextButton();
+}
+
+function checkInputs() {
+  const s = SECTIONS.find(x => x.id === state.currentSection);
+  const task = s.tasks[state.currentTask];
+
+  // ✅ ГЛАВНЫЙ ФИКС: у input-one — answer (единственное), у input-pair — answers (массив)
+  const correctAnswers = task.answers ? task.answers : [task.answer];
+
+  const inputs = document.querySelectorAll('.answer-input');
+  const fb = document.getElementById('feedback');
+
+  // Проверка: все ли поля заполнены
+  let hasEmpty = false;
+  inputs.forEach(inp => {
+    if (inp.value.trim() === '') hasEmpty = true;
+  });
+  if (hasEmpty) {
+    fb.className = 'feedback err show';
+    fb.innerHTML = '✏️ <b>Заполни все поля!</b>';
+    playSound('err');
+    return;
+  }
+
+  let allCorrect = true;
+
+  inputs.forEach((inp, i) => {
+    const val = inp.value.trim();
+    const corr = String(correctAnswers[i]);
+    inp.disabled = true;
+
+    // Сравниваем и как строки, и как числа (на случай "38" и "38.0")
+    const valNum = parseFloat(val);
+    const corrNum = parseFloat(corr);
+    const isNumEqual = !isNaN(valNum) && !isNaN(corrNum) && Math.abs(valNum - corrNum) < 0.0001;
+
+    if (val === corr || isNumEqual) {
+      inp.classList.add('correct');
+    } else {
+      inp.classList.add('wrong');
+      allCorrect = false;
+    }
+  });
+
+  const checkBtn = document.getElementById('checkBtn');
+  if (checkBtn) checkBtn.style.display = 'none';
+
+  if (allCorrect) {
+    state.coins += 15;
+    state.stars += 1;
+    playSound('ok');
+    spawnConfetti(12);
+    fb.className = 'feedback ok show';
+    fb.innerHTML = `✅ <b>Верно!</b> ${task.explanation}`;
+  } else {
+    playSound('err');
+    fb.className = 'feedback err show';
+    fb.innerHTML = `❌ <b>Не совсем.</b> ${task.explanation}`;
+  }
+
+  updateHUD();
+  save();
+  addNextButton();
+}
+
+function checkChoice(btn, isCorrect) {
+  if (btn.disabled) return;
+  const s = SECTIONS.find(x => x.id === state.currentSection);
+  const task = s.tasks[state.currentTask];
+
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    state.coins += 15;
+    state.stars += 1;
+    playSound('ok');
+    spawnConfetti(12);
+    fb.className = 'feedback ok show';
+    fb.innerHTML = `✅ <b>Верно!</b> ${task.explanation}`;
+  } else {
+    btn.classList.add('wrong');
+    // Подсвечиваем правильный вариант
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      const idx = parseInt(b.dataset.i);
+      if (task.options[idx].correct) b.classList.add('correct');
+    });
+    playSound('err');
+    fb.className = 'feedback err show';
+    fb.innerHTML = `❌ <b>Не совсем.</b> ${task.explanation}`;
+  }
+
+  updateHUD();
+  save();
+  addNextButton();
+}
+
+function addNextButton() {
+  const s = SECTIONS.find(x => x.id === state.currentSection);
+  const fb = document.getElementById('feedback');
+
+  // Убираем старую кнопку, если она уже есть
+  const oldBtn = fb.querySelector('.next-btn');
+  if (oldBtn) oldBtn.remove();
+
+  const isLast = state.currentTask >= s.tasks.length - 1;
+  const btn = document.createElement('button');
+  btn.className = 'next-btn';
+  btn.type = 'button';
+  btn.textContent = isLast ? '🏁 Завершить раздел' : 'Следующее →';
+  btn.onclick = () => {
+    playSound('click');
+    state.currentTask++;
+    save();
+    renderTask();
+  };
+  fb.appendChild(document.createElement('br'));
+  fb.appendChild(btn);
+}
+
+// ================================================================
+// ЗАВЕРШЕНИЕ РАЗДЕЛА
+// ================================================================
+function completeSection() {
+  const s = SECTIONS.find(x => x.id === state.currentSection);
+
+  if (!state.completedSections.includes(s.id)) {
+    state.completedSections.push(s.id);
+    state.coins += 30;
+    state.stars += 2;
+  }
+  save();
+  updateHUD();
+  playSound('victory');
+  spawnConfetti(30);
+
+  // Проверяем — всё ли пройдено?
+  if (state.completedSections.length >= SECTIONS.length) {
+    document.getElementById('finalCoins').textContent = state.coins;
+    document.getElementById('finalStars').textContent = state.stars;
+    showScreen('screenFinal');
+    setTimeout(() => spawnConfetti(50), 500);
+  } else {
+    goToMap();
+  }
+}
+
+// ================================================================
+// СБРОС
+// ================================================================
+function resetQuest() {
+  if (!confirm('Начать квест заново? Прогресс сбросится.')) return;
+  state = {
+    coins: 0,
+    stars: 0,
+    completedSections: [],
+    currentSection: null,
+    currentTask: 0
+  };
+  save();
+  updateHUD();
+  showScreen('screenWelcome');
+}
+
+// ================================================================
+// СТАРТ
+// ================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  updateHUD();
+  // Если квест уже начат — показываем карту
+  if (state.completedSections.length > 0) {
+    showScreen('screenMap');
+    renderMap();
+  } else {
+    showScreen('screenWelcome');
+  }
+});
+</script>
+</body>
+</html>
